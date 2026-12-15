@@ -1,0 +1,59 @@
+name: Build and release Proamer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build self-contained single-file exe
+        shell: pwsh
+        run: |
+          dotnet publish src/ProTradingApp/ProTradingApp.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:SimulationOnly=true `
+            -p:PublishSingleFile=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:IncludeAllContentForSelfExtract=true `
+            -p:PublishReadyToRun=false `
+            -o out
+          if (-not (Test-Path out/proamer.exe)) { throw "proamer.exe was not produced" }
+          $f = Get-Item out/proamer.exe
+          "Built proamer.exe: {0:N0} bytes" -f $f.Length
+
+      - name: Name the asset with its version
+        shell: pwsh
+        run: |
+          $v = "v1.0.${{ github.run_number }}"
+          Copy-Item out/proamer.exe "out/proamer-$v.exe"
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Publish release with the exe attached
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: Proamer ${{ env.VERSION }}
+          body: |
+            نسخة محاكاة من Proamer.
+            شغّل UPDATE.bat في فولدر البرنامج عشان تحدّث لآخر نسخة.
+            الملف ده محاكاة بس: مفيش حساب مربوط، مفيش تنفيذ صفقات، ومفيش إرسال تنبيهات.
+          files: out/proamer-${{ env.VERSION }}.exe
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
