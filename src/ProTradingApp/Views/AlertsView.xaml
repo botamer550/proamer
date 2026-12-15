@@ -1,0 +1,104 @@
+<UserControl x:Class="ProTradingApp.Views.AlertsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Grid Margin="26,22,26,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="التنبيهات" Style="{StaticResource H1}" />
+                <TextBlock Text="توكن البوت والـID بتكتبهم إنت هنا. النسخة دي محاكاة: بتتجهّز الرسالة وتظهر في السجل من غير أي إرسال حقيقي." Style="{StaticResource Small}" Margin="0,5,0,0" />
+            </StackPanel>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="14" Padding="12,6">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StateDot" Width="7" Height="7" Fill="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <TextBlock x:Name="StateText" Text="التنبيهات متوقفة" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="420" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Settings -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="قناة التنبيه" Style="{StaticResource H2}" Margin="0,0,0,10" />
+                    <WrapPanel x:Name="ChannelChips" Margin="0,0,0,16" />
+
+                    <TextBlock Text="توكن بوت Telegram" Style="{StaticResource Small}" Margin="0,0,0,6" />
+                    <PasswordBox x:Name="TelegramTokenBox" Style="{StaticResource SecretField}" Margin="0,0,0,4" />
+                    <TextBlock Text="بيتحفظ مشفّر على الجهاز (DPAPI). مش بيظهر تاني بعد الحفظ." Style="{StaticResource Small}" Margin="0,0,0,12" />
+
+                    <TextBlock Text="Chat ID" Style="{StaticResource Small}" Margin="0,0,0,6" />
+                    <TextBox x:Name="TelegramChatBox" Style="{StaticResource Field}" Margin="0,0,0,14" />
+
+                    <TextBlock Text="رابط Webhook بتاع Discord" Style="{StaticResource Small}" Margin="0,0,0,6" />
+                    <PasswordBox x:Name="DiscordWebhookBox" Style="{StaticResource SecretField}" Margin="0,0,0,4" />
+                    <TextBlock Text="الرابط نفسه فيه المفتاح، فبيتحفظ مشفّر برضه." Style="{StaticResource Small}" Margin="0,0,0,16" />
+
+                    <TextBlock Text="إمتى يبعت تنبيه" Style="{StaticResource Small}" Margin="0,0,0,8" />
+                    <StackPanel Margin="0,0,0,16">
+                        <CheckBox x:Name="OnOpenCheck" Style="{StaticResource ProCheck}" Content="لما صفقة تتفتح" IsChecked="True" Margin="0,0,0,8" />
+                        <CheckBox x:Name="OnCloseCheck" Style="{StaticResource ProCheck}" Content="لما صفقة تتقفل (مكسب أو خسارة)" IsChecked="True" />
+                    </StackPanel>
+
+                    <CheckBox x:Name="EnableCheck" Style="{StaticResource ProCheck}" Content="تفعيل إرسال التنبيهات" FontWeight="SemiBold" Margin="0,0,0,16" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButton}" Content="حفظ" Click="Save_Click" />
+                        <Button Style="{StaticResource GhostButton}" Content="رسالة تجريبية" Click="Test_Click" Margin="10,0,0,0" />
+                        <Button Style="{StaticResource GhostButton}" Content="مسح التوكن" Click="Clear_Click" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <TextBlock x:Name="StatusText" Text="" Style="{StaticResource Small}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Preview + log -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="شكل الرسالة" Style="{StaticResource H2}" />
+                            <Border HorizontalAlignment="Right" Background="#143B9EFF" CornerRadius="10" Padding="9,3">
+                                <TextBlock x:Name="DryRunBadge" Text="محاكاة · مفيش إرسال" FontSize="10.5" Foreground="{StaticResource BlueBrush}" />
+                            </Border>
+                        </Grid>
+                        <Border Background="{StaticResource BgBrush}" CornerRadius="9" Padding="12">
+                            <TextBlock x:Name="PreviewText" Text="" FontSize="12" TextWrapping="Wrap" Foreground="#FFCBD5E3" LineHeight="20" FlowDirection="RightToLeft" TextAlignment="Right" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="سجل التنبيهات" Style="{StaticResource H2}" Margin="0,0,0,10" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Height="260">
+                            <ItemsControl x:Name="LogList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Small}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
