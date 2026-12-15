@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# One build at a time: a newer push cancels the pending or running build.
+concurrency:
+  group: proamer-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
