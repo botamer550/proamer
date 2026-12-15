@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <AssemblyName>proamer</AssemblyName>
+    <RootNamespace>ProTradingApp</RootNamespace>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- This repository builds the simulation-only app. The embedded trading server is
+         never part of this source tree; pass -p:SimulationOnly=false only if you have it. -->
+    <SimulationOnly Condition="'$(SimulationOnly)' == ''">true</SimulationOnly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3065.44" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Assets\icon.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Embed the Node.js server EXE as resource -->
+  <!-- Simulation-only preview: the opaque trading server is not embedded at all. -->
+  <ItemGroup Condition="'$(SimulationOnly)' != 'true'">
+    <EmbeddedResource Include="Assets\ApexFX-AI.exe">
+      <LogicalName>ProTradingApp.Server.exe</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(SimulationOnly)' == 'true'">
+    <DefineConstants>$(DefineConstants);SIMULATION_ONLY</DefineConstants>
+  </PropertyGroup>
+
+</Project>
