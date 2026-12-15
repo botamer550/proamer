@@ -1,0 +1,14 @@
+# build output
+bin/
+obj/
+out/
+publish/
+*.user
+
+# the opaque trading server binary is never part of this repository
+src/ProTradingApp/Assets/ApexFX-AI.exe
+
+# local secrets and state must never be committed
+*.token
+github-token.dat
+secrets/
